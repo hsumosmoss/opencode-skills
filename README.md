@@ -76,6 +76,59 @@ cp -r .opencode/skills/ ~/.config/opencode/skills/
 
 重啟後執行 `opencode debug skill` 確認載入。
 
+### 設定 YuE2 Studio MCP（選配，供 `yue2-music-gen` 使用）
+
+本 repo 已附 MCP 橋接腳本 [`server.cjs`](.opencode/mcp/yue2-studio/server.cjs)。
+
+**Step 1：確認 YuE2 Studio 執行中**
+
+打開 YuE2 Studio，確認主視窗正常顯示（預設 HTTP 監聽 `127.0.0.1:8791`）。
+
+**Step 2：複製 MCP 腳本**
+
+```powershell
+# Windows
+Copy-Item -Recurse .opencode\mcp\yue2-studio $env:USERPROFILE\.config\opencode\mcp\yue2-studio
+
+# macOS / Linux
+cp -r .opencode/mcp/yue2-studio ~/.config/opencode/mcp/yue2-studio
+```
+
+**Step 3：在 `opencode.jsonc` 的 `mcp.servers` 中加入**
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "yue2-studio": {
+        "type": "local",
+        "command": [
+          "node",
+          "<你的路徑>/.config/opencode/mcp/yue2-studio/server.cjs"
+        ],
+        "protocol": "legacy",
+        "timeout": {
+          "catalog": 45000,
+          "startup": 45000,
+          "execution": 120000
+        }
+      }
+    }
+  }
+}
+```
+
+> `<你的路徑>` 替換成你的家目錄（macOS/Linux：`~`；Windows：`%USERPROFILE%`）。
+> 如果已安裝獨立 Node.js，直接用 `node` 即可；否則把 `node` 換成本機 `node.exe` 完整路徑。
+
+**Step 4：驗證**
+
+重啟 OpenCode 後執行：
+```
+opencode debug mcp
+```
+看到 `yue2-studio` 且工具數量 > 0 即成功。
+
 ---
 
 ## 所有 43 個 Skills 與依賴總表

@@ -7,6 +7,28 @@ description: "🎵 YuE2 音樂生成 | 透過本機 YuE2 Studio MCP 生成有聲
 
 透過本機 YuE2 Studio MCP（remote, `http://127.0.0.1:8791/mcp`）生成歌曲或純音樂。
 
+## MCP 連線設定
+
+若 `studio_status()` 回傳連線錯誤，代表 MCP 尚未設定。Repo 已附橋接腳本，設定步驟：
+
+1. **確認 YuE2 Studio 執行中**，HTTP 監聽 `127.0.0.1:8791`
+2. **複製腳本**到 OpenCode MCP 目錄：
+   ```
+   .opencode/mcp/yue2-studio/server.cjs  →  ~/.config/opencode/mcp/yue2-studio/
+   ```
+3. **在 `opencode.jsonc` 加入**：
+   ```jsonc
+   { "mcp": { "servers": { "yue2-studio": {
+     "type": "local",
+     "command": ["node", "<家目錄>/.config/opencode/mcp/yue2-studio/server.cjs"],
+     "protocol": "legacy",
+     "timeout": { "catalog": 45000, "startup": 45000, "execution": 120000 }
+   } } } }
+   ```
+4. 重啟 OpenCode，執行 `opencode debug mcp` 確認工具載入
+
+詳細說明見 [README](../../../README.md#設定-yue2-studio-mcp選配供-yue2-music-gen-使用)。
+
 ## 前置確認
 
 每次開始前，先用 `studio_status` 確認：
