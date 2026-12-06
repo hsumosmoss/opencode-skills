@@ -78,7 +78,7 @@ cp -r .opencode/skills/ ~/.config/opencode/skills/
 
 ---
 
-## 所有 42 個 Skills 與依賴總表
+## 所有 43 個 Skills 與依賴總表
 
 ### 🎬 影片製作
 
@@ -151,11 +151,12 @@ cp -r .opencode/skills/ ~/.config/opencode/skills/
 | `hum-to-score` | 🍎🪟 | 哼唱轉 MIDI/簡譜，雙向往返修改 | Python 3, fluidsynth（選配）|
 | `internal-comms` | 🍎🪟 | 內部通訊文件模板 | 無（純模板）|
 
-### 🗣️ 語音
+### 🎵 語音與音樂
 
 | Skill | 平台 | 用途 | 必要依賴 |
 |-------|------|------|---------|
 | `xu-yaowen-tts` | 🪟🍎 | 許耀文語音克隆 TTS（VoxCPM2） | NVIDIA GPU / Apple Silicon MPS, Python 3.10–3.12, voxcpm |
+| `yue2-music-gen` | 🪟 | 透過 YuE2 Studio MCP 生成有聲歌曲或純音樂 | YuE2 Studio MCP（`http://127.0.0.1:8791/mcp`）、本機 GPU |
 
 ### 📝 其他
 

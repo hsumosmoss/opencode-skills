@@ -12,7 +12,7 @@ Skills 是 OpenCode 的擴充套件，提供 AI 助手專門的知識、工作�
 3. AI 判斷使用者請求符合某個 Skill 後，才會載入完整的 `SKILL.md` 內容
 4. 可再依需求讀取配套的 scripts / references / assets
 
-## 已安裝的 Skills（42 個）
+## 已安裝的 Skills（43 個）
 
 所有 Skills 存放於 `~/.config/opencode/skills/`
 
@@ -72,10 +72,11 @@ Skills 是 OpenCode 的擴充套件，提供 AI 助手專門的知識、工作�
 | `hum-to-score` | 哼唱轉 MIDI/簡譜，雙向往返修改 |
 | `internal-comms` | 內部溝通文件 |
 
-### 語音
+### 語音與音樂
 | Skill | 說明 |
 |-------|------|
 | `xu-yaowen-tts` | 🪟🍎 許耀文語音克隆 TTS（VoxCPM2，支援 Windows + macOS）|
+| `yue2-music-gen` | 🪟 透過 YuE2 Studio MCP 生成有聲歌曲或純音樂（補問細節→生成→輸出 MP3）|
 
 ### 其他
 | Skill | 說明 |
