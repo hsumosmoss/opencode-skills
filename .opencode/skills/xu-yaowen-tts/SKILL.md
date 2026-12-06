@@ -13,7 +13,7 @@ compatibility: opencode
 
 ## Project path
 ```
-<REPO>   預設：%USERPROFILE%\Documents\OpenCode\Voice\voxcpm2-voice-cloner
+<REPO>   預設：D:\LocalAI\OpenCode\Voice\voxcpm2-voice-cloner
 ```
 
 ## Voice path
@@ -133,6 +133,64 @@ python fix_voice.py --project . apply --line 5 --take 05_B
 
 ---
 
+## 背景雜訊 / 嗚嗚聲處理（noisereduce）
+
+### 症狀
+- 說話聲音之外，背景有持續的「嗚—」低頻哼聲
+- 通常來自**麥克風或錄音環境的電源線耦合**（mains hum），集中在 50–60 Hz
+- VoxCPM2 生成時會把環境底噪一起學進去，輸出音訊不乾淨
+
+### 診斷方法
+```python
+import soundfile as sf, numpy as np
+
+audio, sr = sf.read("output.wav")
+block = int(sr * 0.2)  # 200ms 窗口
+# 找最安靜的段落，對每個頻率做 DFT
+for freq in [50, 60, 100, 120, 200, 500, 1000]:
+    seg = audio[quiet_start:quiet_start+block]
+    angle = 2*np.pi*freq*np.arange(len(seg))/sr
+    mag = np.sqrt((seg*np.cos(angle)).sum()**2 + (seg*np.sin(angle)).sum()**2) / len(seg)
+    print(f"{freq}Hz: {mag:.1f}")
+# 若 60Hz（或 50Hz）遠高於其他頻率 → 電源哼聲
+```
+
+### 降噪流程
+```powershell
+# 1. 安裝 noisereduce（VoxCPM venv 預設沒有）
+& "<VENV>\python.exe" -m pip install noisereduce
+
+# 2. 執行降噪
+$env:PYTHONUTF8=1
+& "<VENV>\python.exe" -c "
+import soundfile as sf, noisereduce as nr
+audio, sr = sf.read(r'INPUT.wav')
+reduced = nr.reduce_noise(y=audio, sr=sr, stationary=True, prop_decrease=0.8)
+sf.write(r'OUTPUT_clean.wav', reduced, sr)
+"
+```
+
+### 參數說明
+| 參數 | 預設 | 說明 |
+|------|------|------|
+| `stationary` | `True` | 適合「持續型」背景噪音（哼聲、風扇、空調） |
+| `prop_decrease` | `0.8` | 降噪強度 0–1；0.8 對 60Hz 哼聲效果佳，>0.9 可能開始吃語音 |
+| `stationary=False` | — | 若噪音不穩定（間歇性），改用非靜態模式，速度較慢 |
+
+### 實測數據（2026-11）
+| 指標 | 降噪前 | 降噪後 |
+|------|--------|--------|
+| 最安靜段 RMS | -52.7 dBFS | **-67.1 dBFS**（↓14.4 dB） |
+| 60Hz 能量 | 明顯突出 | 大幅壓低 |
+
+### 踩坑
+- **VoxCPM venv 預設沒有 pip**：先跑 `python -m ensurepip`，再 `python -m pip install noisereduce`
+- **不要手動先轉 44.1kHz 再降噪**：VoxCPM2 輸出 48kHz，讓 noisereduce 直接處理原始取樣率
+- **`stationary=True` 對穩定底噪效果好**；若降完仍有殘留，可疊加 `stationary=False` 第二輪
+- 降噪後**務必回放確認**語音是否被吃掉（尤其氣音、輕聲段）
+
+---
+
 ## 已知限制
 
 - **`噴` 一律唸成四聲（pèn）**：換 seed、cfg 2.0→3.0、timesteps 10→20 全部無效。
@@ -141,6 +199,11 @@ python fix_voice.py --project . apply --line 5 --take 05_B
   產出時應附「高風險字 + 時間點」清單，讓人只聽那幾個點。
 - 套件本身沒有 seed 介面，`clone.py` 是在外層用 `torch.manual_seed()` 固定，
   實測可達位元級重現。
+- **長文本（>30 秒）一次生成可能異常中斷**：實測 49 秒文字一次生成，結果只有 3 秒
+  （模型提前停止，剩餘為 artifact 嗚聲）。對策：用 `--candidates 5` 生多版，挑最完整的；
+  或將文字拆成 2–3 段分別生成，再用 ffmpeg 拼接。
+- **生成後務必檢查檔案長度**：用 `wave` 或 `soundfile` 讀取實際秒數，與預期文字長度
+  比對。若差異超過 20% 即視為異常，不要直接使用。
 
 ---
 
